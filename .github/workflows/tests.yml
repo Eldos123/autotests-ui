@@ -13,14 +13,14 @@ permissions:
 
 jobs:
   run-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
@@ -73,7 +73,7 @@ jobs:
 
   publish-report:
     needs: [ run-tests ]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out repository
@@ -88,15 +88,27 @@ jobs:
           name: allure-results
           path: allure-results
 
-      - name: Generate Allure Report with history
-        uses: simple-elf/allure-report-action@v1.12
+      - name: Set up Java for Allure
         if: always()
+        uses: actions/setup-java@v4
         with:
-          allure_results: allure-results
-          allure_history: allure-history
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate Allure Report with history
+        if: always()
+        run: |
+          curl -sL https://github.com/allure-framework/allure2/releases/download/2.32.0/allure-2.32.0.tgz | tar -xz
+          mkdir -p allure-history allure-results/history
+          # keep the last 20 previous reports
+          for d in $(ls -d gh-pages/[0-9]* 2>/dev/null | sort -t/ -k2 -n | tail -n 19); do cp -r "$d" allure-history/; done
+          cp -r gh-pages/last-history/. allure-results/history/ 2>/dev/null || true
+          ./allure-2.32.0/bin/allure generate allure-results -o allure-history/${{ github.run_number }} --clean
+          cp -r allure-history/${{ github.run_number }}/history allure-history/last-history
+          touch allure-history/.nojekyll
+          echo '<meta http-equiv="refresh" content="0; url=./${{ github.run_number }}/">' > allure-history/index.html
 
       - name: Deploy report to Github Pages
-        if: always()
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
