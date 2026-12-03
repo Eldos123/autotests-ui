@@ -1,5 +1,11 @@
 # UI Course Automation Tests
 
+[![UI tests](https://github.com/Eldos123/autotests-ui/actions/workflows/tests.yml/badge.svg)](https://github.com/Eldos123/autotests-ui/actions/workflows/tests.yml)
+
+**Allure report (live, with run history):** https://eldos123.github.io/autotests-ui/
+
+> Built as the final project of a QA automation course. The system under test is the course's training web app. Tests run in GitHub Actions on every push; Allure reports are published to GitHub Pages.
+
 This project implements automated tests for
 the [UI Course Test Application](https://nikita-filonov.github.io/qa-automation-engineer-ui-course/#/auth/login). The
 tests are written using **Python**, **Pytest**, **Allure** and **Playwright**. The test application’s source code is available
